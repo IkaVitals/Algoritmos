@@ -25,7 +25,7 @@ export function buscarInfo() {
   return request('/api/info')
 }
 
-export function calcularRota({ origem, destino, algoritmo }) {
-  const params = new URLSearchParams({ origem, destino, algoritmo })
+export function calcularRota({ origem, destino, algoritmo, tolerancia = '1.0' }) {
+  const params = new URLSearchParams({ origem, destino, algoritmo, tolerancia })
   return request(`/api/rota?${params}`)
 }

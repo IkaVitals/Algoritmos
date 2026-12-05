@@ -6,8 +6,9 @@ Monorepo com duas partes:
    em Java (Vetor, Lista Ligada, Lista Duplamente Ligada, Pilha, Fila, Conjunto),
    criadas originalmente para entender melhor Java e estruturas de dados.
 2. **`backend`** — API REST (Spring Boot) de roteamento fluvial que calcula rotas
-   com **A*** usando **Haversine** como heurística, sobre a mesma rede hidrográfica
-   (BHO6 / ANA-SNIRH) utilizada no TCC-HidroWaze.
+   com **A*** usando **Haversine** como heurística e simplifica a geometria com
+   **Douglas-Peucker**, sobre a mesma rede hidrográfica (BHO6 / ANA-SNIRH)
+   utilizada no TCC-HidroWaze.
 
 > A rota de exemplo vai de **Lábrea** (Rio Purus) até **Manaus**.
 
@@ -53,12 +54,16 @@ A API sobe em `http://localhost:8080`.
 |--------|------|-----------|
 | GET | `/api/cidades` | Lista as cidades disponíveis |
 | GET | `/api/info` | Quantidade de nós e arestas carregados |
-| GET | `/api/rota?origem=Labrea&destino=Manaus&algoritmo=astar` | Rota entre cidades |
-| GET | `/api/rota/coordenadas?lon1=..&lat1=..&lon2=..&lat2=..` | Rota entre coordenadas |
+| GET | `/api/rota?origem=Labrea&destino=Manaus&algoritmo=astar&tolerancia=1.0` | Rota entre cidades |
+| GET | `/api/rota/coordenadas?lon1=..&lat1=..&lon2=..&lat2=..&tolerancia=1.0` | Rota entre coordenadas |
 | POST | `/api/ordenacao/executar` | Ordena um vetor no framework e devolve o passo a passo |
 
 `algoritmo` (rota) aceita `astar` (padrão) ou `dijkstra`. O corpo do
 `/api/ordenacao/executar` é `{"algoritmo": "bubble|selection|insertion", "elementos": [...]}`.
+
+`tolerancia` (rota) é a tolerância em km do **Douglas-Peucker**, aplicado após a
+busca para simplificar a polilinha devolvida. A resposta inclui `caminho`
+(completo) e `caminhoSimplificado` (após a simplificação).
 
 ### Exemplo
 

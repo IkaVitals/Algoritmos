@@ -40,8 +40,9 @@ public class RotaController {
     @GetMapping("/rota")
     public ResultadoRota rota(@RequestParam String origem,
                               @RequestParam String destino,
-                              @RequestParam(defaultValue = "astar") String algoritmo) {
-        return service.rotaPorCidade(origem, destino, algoritmo);
+                              @RequestParam(defaultValue = "astar") String algoritmo,
+                              @RequestParam(defaultValue = "1.0") double tolerancia) {
+        return service.rotaPorCidade(origem, destino, algoritmo, tolerancia);
     }
 
     @GetMapping("/rota/coordenadas")
@@ -49,7 +50,8 @@ public class RotaController {
                                             @RequestParam double lat1,
                                             @RequestParam double lon2,
                                             @RequestParam double lat2,
-                                            @RequestParam(defaultValue = "astar") String algoritmo) {
-        return service.rotaPorCoordenadas(lon1, lat1, lon2, lat2, algoritmo);
+                                            @RequestParam(defaultValue = "astar") String algoritmo,
+                                            @RequestParam(defaultValue = "1.0") double tolerancia) {
+        return service.rotaPorCoordenadas(lon1, lat1, lon2, lat2, algoritmo, tolerancia);
     }
 }

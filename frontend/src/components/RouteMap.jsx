@@ -39,7 +39,10 @@ export default function RouteMap({ route, origem, destino }) {
       markersRef.current = []
     }
 
-    const coords = route.caminho.map((n) => [n.latitude, n.longitude])
+    const caminho = route.caminhoSimplificado && route.caminhoSimplificado.length
+      ? route.caminhoSimplificado
+      : route.caminho
+    const coords = caminho.map((n) => [n.latitude, n.longitude])
     if (coords.length) {
       layerRef.current = L.polyline(coords, {
         color: '#E60012',

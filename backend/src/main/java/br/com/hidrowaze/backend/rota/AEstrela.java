@@ -84,7 +84,7 @@ public final class AEstrela {
         long tempoMs = (System.nanoTime() - inicio) / 1_000_000;
         String algoritmo = usarHeuristica ? NOME_ASTAR : NOME_DIJKSTRA;
 
-        return new ResultadoRota(algoritmo, origem, destino, gScore.get(destino), nosExpandidos, tempoMs, caminho);
+        return new ResultadoRota(algoritmo, origem, destino, gScore.get(destino), nosExpandidos, tempoMs, caminho, caminho);
     }
 
     private static double heuristica(No atual, No destino) {

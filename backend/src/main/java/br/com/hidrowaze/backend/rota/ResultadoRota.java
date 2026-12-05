@@ -5,13 +5,14 @@ import java.util.List;
 /**
  * Resultado de uma busca de rota.
  *
- * @param algoritmo      nome do algoritmo usado ("A*" ou "Dijkstra")
- * @param origem         id do nó de origem
- * @param destino        id do nó de destino
- * @param distanciaKm    distância total percorrida em km
- * @param nosExpandidos  quantidade de nós expandidos durante a busca
- * @param tempoMs        tempo de execução em milissegundos
- * @param caminho        sequência de nós da origem ao destino
+ * @param algoritmo            nome do algoritmo usado ("A*" ou "Dijkstra")
+ * @param origem               id do nó de origem
+ * @param destino              id do nó de destino
+ * @param distanciaKm          distância total percorrida em km
+ * @param nosExpandidos        quantidade de nós expandidos durante a busca
+ * @param tempoMs              tempo de execução em milissegundos
+ * @param caminho              sequência completa de nós da origem ao destino
+ * @param caminhoSimplificado  caminho após simplificação Douglas-Peucker
  */
 public record ResultadoRota(
         String algoritmo,
@@ -20,6 +21,7 @@ public record ResultadoRota(
         double distanciaKm,
         int nosExpandidos,
         long tempoMs,
-        List<NoRota> caminho
+        List<NoRota> caminho,
+        List<NoRota> caminhoSimplificado
 ) {
 }

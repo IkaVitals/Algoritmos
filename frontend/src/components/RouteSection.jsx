@@ -9,6 +9,7 @@ export default function RouteSection() {
   const [origem, setOrigem] = useState('Lábrea')
   const [destino, setDestino] = useState('Manaus')
   const [algoritmo, setAlgoritmo] = useState('astar')
+  const [tolerancia, setTolerancia] = useState('1.0')
   const [route, setRoute] = useState(null)
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState('')
@@ -30,7 +31,7 @@ export default function RouteSection() {
     setCarregando(true)
     setErro('')
     try {
-      const r = await calcularRota({ origem, destino, algoritmo })
+      const r = await calcularRota({ origem, destino, algoritmo, tolerancia })
       setRoute(r)
     } catch (e) {
       setErro(e.message)
@@ -44,7 +45,7 @@ export default function RouteSection() {
     <section id="rota" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-4 py-16 md:px-8">
       <div className="mb-8 flex items-center gap-4">
         <h2 className="font-display text-4xl text-offwhite md:text-5xl">
-          ROTA <span className="text-crimson">A*</span> + HAVERSINE
+          ROTA <span className="text-crimson">A*</span> + DOUGLAS-PEUCKER
         </h2>
         <span className="vertical-text select-none font-display text-lg text-chrome">疾走</span>
       </div>
@@ -112,6 +113,18 @@ export default function RouteSection() {
             ))}
           </div>
 
+          <label className="mt-4 block font-mono text-xs uppercase tracking-widest text-chrome">
+            Tolerância (km) Douglas-Peucker
+          </label>
+          <input
+            type="number"
+            step="0.1"
+            min="0"
+            value={tolerancia}
+            onChange={(e) => setTolerancia(e.target.value)}
+            className="mt-2 w-full border-2 border-offwhite/30 bg-asphalt px-3 py-2 font-heading text-sm uppercase text-offwhite focus:border-crimson focus:outline-none"
+          />
+
           <button
             onClick={aoCalcular}
             disabled={carregando}
@@ -146,6 +159,10 @@ export default function RouteSection() {
               <div className="flex justify-between">
                 <span className="text-chrome">Pontos na rota</span>
                 <span className="text-offwhite">{route.caminho.length}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-chrome">Pontos simplificados</span>
+                <span className="text-gold">{(route.caminhoSimplificado || []).length}</span>
               </div>
             </div>
           )}

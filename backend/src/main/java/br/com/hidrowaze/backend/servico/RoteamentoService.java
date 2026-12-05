@@ -3,6 +3,8 @@ package br.com.hidrowaze.backend.servico;
 import br.com.hidrowaze.backend.grafo.CarregadorExtrato;
 import br.com.hidrowaze.backend.grafo.Grafo;
 import br.com.hidrowaze.backend.rota.AEstrela;
+import br.com.hidrowaze.backend.rota.DouglasPeucker;
+import br.com.hidrowaze.backend.rota.NoRota;
 import br.com.hidrowaze.backend.rota.ResultadoRota;
 import org.springframework.stereotype.Service;
 
@@ -38,22 +40,27 @@ public class RoteamentoService {
         return grafo.quantidadeArestas();
     }
 
-    public ResultadoRota rotaPorCidade(String origemNome, String destinoNome, String algoritmo) {
+    public ResultadoRota rotaPorCidade(String origemNome, String destinoNome, String algoritmo, double toleranciaKm) {
         Cidade origem = encontrarCidade(origemNome);
         Cidade destino = encontrarCidade(destinoNome);
         return rotaPorCoordenadas(
                 origem.longitude(), origem.latitude(),
                 destino.longitude(), destino.latitude(),
-                algoritmo);
+                algoritmo, toleranciaKm);
     }
 
-    public ResultadoRota rotaPorCoordenadas(double lon1, double lat1, double lon2, double lat2, String algoritmo) {
+    public ResultadoRota rotaPorCoordenadas(double lon1, double lat1, double lon2, double lat2,
+                                            String algoritmo, double toleranciaKm) {
         String origem = grafo.noMaisProximo(lon1, lat1);
         String destino = grafo.noMaisProximo(lon2, lat2);
-        if ("dijkstra".equalsIgnoreCase(algoritmo)) {
-            return AEstrela.dijkstra(grafo, origem, destino);
-        }
-        return AEstrela.astar(grafo, origem, destino);
+        ResultadoRota resultado = "dijkstra".equalsIgnoreCase(algoritmo)
+                ? AEstrela.dijkstra(grafo, origem, destino)
+                : AEstrela.astar(grafo, origem, destino);
+        List<NoRota> simplificado = DouglasPeucker.simplificar(resultado.caminho(), toleranciaKm);
+        return new ResultadoRota(
+                resultado.algoritmo(), resultado.origem(), resultado.destino(),
+                resultado.distanciaKm(), resultado.nosExpandidos(), resultado.tempoMs(),
+                resultado.caminho(), simplificado);
     }
 
     private Cidade encontrarCidade(String nome) {
