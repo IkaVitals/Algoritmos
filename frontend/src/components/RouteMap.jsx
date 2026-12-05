@@ -10,15 +10,19 @@ export default function RouteMap({ route, origem, destino }) {
 
   useEffect(() => {
     if (mapRef.current) return
+    const AMAZONAS_BOUNDS = L.latLngBounds([[-10.5, -74.5], [3.0, -55.5]])
     const map = L.map(containerRef.current, {
-      center: [-4.5, -62.5],
-      zoom: 6,
-      attributionControl: true
+      attributionControl: true,
+      maxBounds: AMAZONAS_BOUNDS,
+      maxBoundsViscosity: 0.8,
+      minZoom: 5,
+      zoomSnap: 0.25
     })
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map)
+    map.fitBounds(AMAZONAS_BOUNDS)
     mapRef.current = map
     return () => {
       map.remove()

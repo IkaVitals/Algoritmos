@@ -13,9 +13,39 @@ spring:
 hidrowaze:
   diretorio-dados: ../data
   cidades:
-    - nome: Lábrea
-      latitude: -7.25810
-      longitude: -64.79750
     - nome: Manaus
       latitude: -3.13750
       longitude: -60.02611
+    - nome: Lábrea
+      latitude: -7.25810
+      longitude: -64.79750
+    - nome: Manacapuru
+      latitude: -3.30030
+      longitude: -60.62060
+    - nome: Benjamin Constant
+      latitude: -4.37780
+      longitude: -70.03190
+    - nome: Parintins
+      latitude: -2.62830
+      longitude: -56.73580
+    - nome: Tabatinga
+      latitude: -4.23080
+      longitude: -69.93670
+    - nome: Tefé
+      latitude: -3.35390
+      longitude: -64.71090
+    - nome: Coari
+      latitude: -4.09460
+      longitude: -63.14240
+    - nome: Itacoatiara
+      latitude: -3.14390
+      longitude: -58.44400
+    - nome: Barcelos
+      latitude: -0.97370
+      longitude: -62.92760
+    - nome: São Gabriel da Cachoeira
+      latitude: -0.13060
+      longitude: -67.08940
+    - nome: Humaitá
+      latitude: -7.50690
+      longitude: -63.02070

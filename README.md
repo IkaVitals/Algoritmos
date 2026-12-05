@@ -30,7 +30,11 @@ React (Leaflet) ──HTTP──> nginx ──/api──> Spring Boot (backend)
 
 ### 1. `framework-estrutura-dados`
 
-Estruturas de dados implementadas do zero, sem usar as implementações do JDK:
+> **Por que existe:** escrevi estas estruturas **do zero, sem usar as do JDK**
+> (`ArrayList`, `LinkedList`, `Stack`, `Queue`, `HashSet`), de propósito. O objetivo
+> era **entender como elas funcionam por dentro** — ponteiros/encadeamento, custo de
+> inserção/remoção, complexidade — e só depois aplicá-las de verdade nos algoritmos
+> de roteamento (A* usa fila de prioridade) e de ordenação.
 
 | Estrutura | Classe |
 |---|---|
