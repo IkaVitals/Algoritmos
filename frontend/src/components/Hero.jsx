@@ -8,7 +8,7 @@ export default function Hero() {
           <p className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-gold">
             // Roteamento fluvial · Amazonas · Java 21
           </p>
-          <h1 className="font-display text-6xl leading-[0.9] text-offwhite md:text-8xl lg:text-9xl">
+          <h1 className="font-display text-5xl leading-[0.9] text-offwhite sm:text-6xl md:text-8xl lg:text-9xl">
             HIDRO<span className="text-crimson">WAZE</span>
           </h1>
           <p className="mt-4 max-w-2xl font-heading text-xl text-chrome md:text-2xl">
