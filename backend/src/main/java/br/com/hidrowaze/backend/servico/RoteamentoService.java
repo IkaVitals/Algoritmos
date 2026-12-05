@@ -6,12 +6,16 @@ import br.com.hidrowaze.backend.rota.AEstrela;
 import br.com.hidrowaze.backend.rota.DouglasPeucker;
 import br.com.hidrowaze.backend.rota.NoRota;
 import br.com.hidrowaze.backend.rota.ResultadoRota;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Serviço de roteamento: mantém o grafo carregado e calcula rotas A* e Dijkstra.
@@ -19,13 +23,26 @@ import java.util.Locale;
 @Service
 public class RoteamentoService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(RoteamentoService.class);
+
     private final Grafo grafo;
     private final HidroWazeProperties properties;
+    private final RotaRepository repositorio;
 
-    public RoteamentoService(HidroWazeProperties properties) {
+    public RoteamentoService(HidroWazeProperties properties, RotaRepository repositorio) {
         this.properties = properties;
+        this.repositorio = repositorio;
         Path diretorio = resolverDiretorio(properties.diretorioDados());
         this.grafo = CarregadorExtrato.carregar(diretorio);
+    }
+
+    public List<Map<String, Object>> rotasSalvas() {
+        return repositorio.listar();
+    }
+
+    public Map<String, Object> rotaSalva(UUID id) {
+        return repositorio.buscar(id)
+                .orElseThrow(() -> new IllegalArgumentException("Rota não encontrada: " + id));
     }
 
     public List<Cidade> cidades() {
@@ -57,10 +74,16 @@ public class RoteamentoService {
                 ? AEstrela.dijkstra(grafo, origem, destino)
                 : AEstrela.astar(grafo, origem, destino);
         List<NoRota> simplificado = DouglasPeucker.simplificar(resultado.caminho(), toleranciaKm);
-        return new ResultadoRota(
+        ResultadoRota finalResultado = new ResultadoRota(
                 resultado.algoritmo(), resultado.origem(), resultado.destino(),
                 resultado.distanciaKm(), resultado.nosExpandidos(), resultado.tempoMs(),
                 resultado.caminho(), simplificado);
+        try {
+            repositorio.salvar(finalResultado, toleranciaKm);
+        } catch (RuntimeException e) {
+            LOG.warn("Falha ao persistir rota no banco: {}", e.getMessage());
+        }
+        return finalResultado;
     }
 
     private Cidade encontrarCidade(String nome) {

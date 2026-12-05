@@ -1,6 +1,15 @@
 server:
   port: 8080
 
+spring:
+  datasource:
+    url: ${HIDROWAZE_DB_URL:jdbc:postgresql://localhost:5432/hidrowaze}
+    username: ${HIDROWAZE_DB_USER:hidrowaze}
+    password: ${HIDROWAZE_DB_PASSWORD:hidrowaze}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
 hidrowaze:
   diretorio-dados: ../data
   cidades:

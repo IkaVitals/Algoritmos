@@ -26,4 +26,4 @@ COPY data /data
 ENV HIDROWAZE_DATA_DIR=/data
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "if [ -n \"$HIDROWAZE_DB_PASSWORD_FILE\" ] && [ -f \"$HIDROWAZE_DB_PASSWORD_FILE\" ]; then export HIDROWAZE_DB_PASSWORD=\"$(cat \"$HIDROWAZE_DB_PASSWORD_FILE\")\"; fi; exec java -jar app.jar"]

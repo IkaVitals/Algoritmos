@@ -4,12 +4,14 @@ import br.com.hidrowaze.backend.rota.ResultadoRota;
 import br.com.hidrowaze.backend.servico.Cidade;
 import br.com.hidrowaze.backend.servico.RoteamentoService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * API REST de roteamento fluvial.
@@ -35,6 +37,16 @@ public class RotaController {
                 "nos", service.quantidadeNos(),
                 "arestas", service.quantidadeArestas()
         );
+    }
+
+    @GetMapping("/rotas")
+    public List<Map<String, Object>> rotas() {
+        return service.rotasSalvas();
+    }
+
+    @GetMapping("/rotas/{id}")
+    public Map<String, Object> rotaPorId(@PathVariable UUID id) {
+        return service.rotaSalva(id);
     }
 
     @GetMapping("/rota")

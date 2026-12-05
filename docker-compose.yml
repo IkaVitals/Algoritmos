@@ -1,4 +1,19 @@
 services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hidrowaze}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hidrowaze}
+      POSTGRES_DB: ${POSTGRES_DB:-hidrowaze}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hidrowaze} -d ${POSTGRES_DB:-hidrowaze}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   backend:
     build:
       context: .
@@ -7,6 +22,12 @@ services:
     restart: unless-stopped
     environment:
       HIDROWAZE_DATA_DIR: /data
+      HIDROWAZE_DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-hidrowaze}
+      HIDROWAZE_DB_USER: ${POSTGRES_USER:-hidrowaze}
+      HIDROWAZE_DB_PASSWORD: ${POSTGRES_PASSWORD:-hidrowaze}
+    depends_on:
+      db:
+        condition: service_healthy
 
   frontend:
     build:
@@ -18,3 +39,6 @@ services:
       - backend
     ports:
       - "${HTTP_PORT:-80}:80"
+
+volumes:
+  db-data:
