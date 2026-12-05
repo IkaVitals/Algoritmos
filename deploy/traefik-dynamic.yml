@@ -3,8 +3,11 @@
 # Este arquivo deve ficar em /opt/hidrowaze/deploy/swarm/traefik-dynamic.yml
 # na VPS (montado no Traefik em /etc/traefik/dynamic.yml).
 #
-# O router "formatabnt" já existia; o "hidrowaze" é o novo. Troque o domínio
-# de exemplo pelo seu domínio real antes de aplicar.
+# IMPORTANTE: este arquivo estava AUSENTE na VPS. Ele precisa ser restaurado
+# idêntico ao que o Traefik já roda em memória (router formatabnt), senão o
+# formatabnt.com.br cai na próxima reinicialização do Traefik.
+#
+# O HidroWaze NÃO entra aqui: ele usa labels no próprio serviço (stack.yml).
 
 http:
   routers:
@@ -15,20 +18,9 @@ http:
       service: formatabnt
       tls:
         certResolver: le
-    hidrowaze:
-      rule: "Host(`hidrowaze.SEUDOMINIO.com.br`)"
-      entryPoints:
-        - websecure
-      service: hidrowaze
-      tls:
-        certResolver: le
 
   services:
     formatabnt:
       loadBalancer:
         servers:
           - url: "http://formatador_web:80"
-    hidrowaze:
-      loadBalancer:
-        servers:
-          - url: "http://hidrowaze_frontend:80"

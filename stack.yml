@@ -1,13 +1,16 @@
 # Stack Docker Swarm do HidroWaze (produção).
 #
-# Roteamento via file provider do Traefik (deploy/traefik-dynamic.yml).
+# Roteamento via LABELS (provider Swarm do Traefik) — não usa o arquivo
+# traefik-dynamic.yml. O serviço "frontend" carrega as labels traefik.*.
 # A rede overlay "hidrowaze_net" é compartilhada com o Traefik.
 #
 # Antes do deploy:
 #   1. crie o secret:      printf 'SUA_SENHA' | docker secret create hidrowaze_db_password -
 #   2. crie a rede:        docker network create -d overlay hidrowaze_net
 #   3. anexe o Traefik:    docker service update --network-add hidrowaze_net traefik_traefik
-#   4. recrie o traefik-dynamic.yml em /opt/hidrowaze/deploy/swarm/ (ver DEPLOY.md)
+#   4. (segurança) restaure /opt/hidrowaze/deploy/swarm/traefik-dynamic.yml com o
+#      conteúdo atual do formatabnt — ver deploy/traefik-dynamic.yml e DEPLOY.md.
+#   5. ajuste o domínio na label do "frontend".
 
 services:
   db:
@@ -47,6 +50,12 @@ services:
       - hidrowaze_net
     deploy:
       replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.hidrowaze.rule=Host(`hidrowaze.SEUDOMINIO.com.br`)"
+        - "traefik.http.routers.hidrowaze.entrypoints=websecure"
+        - "traefik.http.routers.hidrowaze.tls.certresolver=le"
+        - "traefik.http.services.hidrowaze.loadbalancer.server.port=80"
 
 networks:
   hidrowaze_net:

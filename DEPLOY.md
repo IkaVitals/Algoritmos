@@ -70,14 +70,15 @@ sudo ufw allow 443/tcp
 
 ## 4. Subir a stack
 
-O roteamento usa o **file provider** do Traefik (`traefik-dynamic.yml`), que fica
-em `/opt/hidrowaze/deploy/swarm/traefik-dynamic.yml` na VPS (mesmo local já usado
-pelo Traefik). Há uma cópia de referência em `deploy/traefik-dynamic.yml` neste repo.
+O HidroWaze usa **labels** (provider Swarm do Traefik): o serviço `frontend`
+carrega as labels `traefik.*` em `stack.yml`. Isso **não altera** o arquivo do
+Traefik nem o roteamento de outros projetos.
 
-> Importante: esse arquivo estava **ausente** na VPS. Sem ele, se o Traefik
-> reiniciar, os sites existentes (ex.: formatabnt.com.br) caem. Recrie-o primeiro.
+> Antes de tudo: o `traefik-dynamic.yml` está **ausente** na VPS (bug pré-existente).
+> Sem ele, se o Traefik reiniciar, o formatabnt.com.br cai. O passo 4.1 restaura
+> esse arquivo **idêntico** ao que já roda — não muda o formatabnt, só o salva.
 
-### 4.1 Recriar o `traefik-dynamic.yml` (roteamento existente + hidrowaze)
+### 4.1 Restaurar o `traefik-dynamic.yml` (só o formatabnt, idêntico)
 
 ```bash
 mkdir -p /opt/hidrowaze/deploy/swarm
@@ -86,31 +87,15 @@ http:
   routers:
     formatabnt:
       rule: "Host(`formatabnt.com.br`) || Host(`www.formatabnt.com.br`)"
-      entryPoints:
-        - websecure
+      entryPoints: [websecure]
       service: formatabnt
-      tls:
-        certResolver: le
-    hidrowaze:
-      rule: "Host(`hidrowaze.SEUDOMINIO.com.br`)"
-      entryPoints:
-        - websecure
-      service: hidrowaze
-      tls:
-        certResolver: le
+      tls: { certResolver: le }
   services:
     formatabnt:
       loadBalancer:
-        servers:
-          - url: "http://formatador_web:80"
-    hidrowaze:
-      loadBalancer:
-        servers:
-          - url: "http://hidrowaze_frontend:80"
+        servers: [{ url: "http://formatador_web:80" }]
 EOF
 ```
-
-> Troque `hidrowaze.SEUDOMINIO.com.br` pelo seu domínio real.
 
 ### 4.2 Criar a rede overlay + anexar o Traefik
 
@@ -120,7 +105,7 @@ docker service update --network-add hidrowaze_net traefik_traefik
 ```
 
 > O `--network-add` recria o container do Traefik (breve reinício) e relê o
-> `traefik-dynamic.yml` recriado no passo anterior.
+> `traefik-dynamic.yml` restaurado no passo 4.1.
 
 ### 4.3 Criar o Docker secret da senha do banco
 
@@ -128,7 +113,11 @@ docker service update --network-add hidrowaze_net traefik_traefik
 printf 'SUA_SENHA_FORTE' | docker secret create hidrowaze_db_password -
 ```
 
-### 4.4 Fazer o deploy
+### 4.4 Ajustar o domínio na label do `stack.yml`
+
+No `stack.yml`, troque `hidrowaze.SEUDOMINIO.com.br` pelo seu domínio real.
+
+### 4.5 Fazer o deploy
 
 ```bash
 docker stack deploy -c stack.yml hidrowaze
