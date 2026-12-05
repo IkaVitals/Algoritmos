@@ -1,0 +1,37 @@
+# Builds
+target/
+*.class
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.metadata/
+.settings/
+.classpath
+.project
+
+# Logs
+*.log
+
+# Ambiente / segredos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Arquivos grandes / dados brutos (nao versionados)
+*.zip
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.prj

@@ -1,0 +1,12 @@
+server:
+  port: 8080
+
+hidrowaze:
+  diretorio-dados: ../data
+  cidades:
+    - nome: Lábrea
+      latitude: -7.25810
+      longitude: -64.79750
+    - nome: Manaus
+      latitude: -3.13750
+      longitude: -60.02611

@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --crimson: #E60012;
+  --gold: #FFB800;
+  --offwhite: #F4F4F0;
+  --asphalt: #0A0A0C;
+  --charcoal: #141418;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--asphalt);
+  color: var(--offwhite);
+  font-family: 'JetBrains Mono', monospace;
+  overflow-x: hidden;
+}
+
+/* ---------- Noise / grain overlay ---------- */
+.noise::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Rising sun rays ---------- */
+.sun-rays {
+  background: repeating-conic-gradient(
+    from 0deg at 0% 0%,
+    rgba(230, 0, 18, 0.08) 0deg 5deg,
+    transparent 5deg 12deg
+  );
+}
+
+/* ---------- Hazard stripes ---------- */
+.hazard {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--crimson) 0 12px,
+    #0A0A0C 12px 24px
+  );
+}
+
+.hazard-gold {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--gold) 0 12px,
+    #0A0A0C 12px 24px
+  );
+}
+
+/* ---------- Checkered flag ---------- */
+.checker {
+  background-image: conic-gradient(#F4F4F0 25%, #0A0A0C 25% 50%, #F4F4F0 50% 75%, #0A0A0C 75%);
+  background-size: 16px 16px;
+}
+
+/* ---------- Vertical Japanese text ---------- */
+.vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- Hanko stamp (red seal) ---------- */
+.hanko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--crimson);
+  color: var(--offwhite);
+  border: 2px solid var(--offwhite);
+  font-family: 'Anton', sans-serif;
+  box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 0.5);
+  transform: rotate(-4deg);
+  text-transform: uppercase;
+}
+
+/* ---------- Glitch hover ---------- */
+.glitch {
+  position: relative;
+  transition: text-shadow 0.15s ease;
+}
+.glitch:hover {
+  text-shadow: 2px 0 0 var(--crimson), -2px 0 0 var(--gold);
+  animation: glitch-shift 0.25s steps(2) infinite;
+}
+@keyframes glitch-shift {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(-1px, 1px); }
+  100% { transform: translate(1px, -1px); }
+}
+
+/* ---------- Brutalist block ---------- */
+.brutal {
+  border: 2px solid var(--offwhite);
+  box-shadow: 4px 4px 0 0 var(--crimson);
+}
+
+/* ---------- Sticker decal ---------- */
+.sticker {
+  transform: rotate(-2deg);
+}
+
+/* ---------- Progress bar (tachometer) ---------- */
+.tacho-track {
+  background: repeating-linear-gradient(90deg, #1d1d22 0 8px, #101014 8px 16px);
+  border: 2px solid var(--offwhite);
+}
+.tacho-fill {
+  background: repeating-linear-gradient(90deg, var(--crimson) 0 6px, var(--gold) 6px 12px);
+  transition: width 0.1s linear;
+}
+
+/* ---------- Custom scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--asphalt);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--crimson);
+  border: 2px solid var(--offwhite);
+}
+
+/* ---------- Selection ---------- */
+::selection {
+  background: var(--crimson);
+  color: var(--offwhite);
+}
+
+/* ---------- Leaflet overrides to match the aesthetic ---------- */
+.leaflet-container {
+  background: #101014;
+  font-family: 'JetBrains Mono', monospace;
+}
+.leaflet-popup-content-wrapper {
+  background: #141418;
+  color: #F4F4F0;
+  border: 2px solid #E60012;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 0 #E60012;
+}
+.leaflet-popup-tip {
+  background: #141418;
+  border: 2px solid #E60012;
+}
+.leaflet-popup-content {
+  font-family: 'JetBrains Mono', monospace;
+  margin: 10px 14px;
+}
+.leaflet-control-zoom a {
+  background: #141418;
+  color: #F4F4F0;
+  border: 1px solid #E60012;
+  border-radius: 0;
+}
+.leaflet-control-zoom a:hover {
+  background: #E60012;
+}
