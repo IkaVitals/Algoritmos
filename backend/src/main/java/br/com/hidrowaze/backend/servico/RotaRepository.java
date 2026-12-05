@@ -8,10 +8,12 @@ import org.springframework.stereotype.Repository;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Persistência das rotas calculadas (tabelas {@code rotas} e {@code rota_arestas}).
@@ -58,6 +60,44 @@ public class RotaRepository {
                         ORDER BY criada_em DESC
                         LIMIT 50
                         """);
+    }
+
+    /**
+     * Busca a geometria (LINESTRING simplificada) dos trechos informados.
+     *
+     * @param fids identificadores dos trechos
+     * @return mapa fid -> lista de pontos (longitude/latitude) da geometria
+     */
+    public Map<Long, List<NoRota>> buscarGeometria(List<Long> fids) {
+        if (fids.isEmpty()) {
+            return Map.of();
+        }
+        String in = fids.stream().distinct().map(String::valueOf).collect(Collectors.joining(","));
+        String sql = "SELECT fid, ST_AsText(geom) AS wkt FROM arestas_geometria WHERE fid IN (" + in + ")";
+        Map<Long, List<NoRota>> resultado = new HashMap<>();
+        for (Map<String, Object> linha : jdbc.queryForList(sql)) {
+            long fid = ((Number) linha.get("fid")).longValue();
+            String wkt = (String) linha.get("wkt");
+            resultado.put(fid, parseWkt(wkt));
+        }
+        return resultado;
+    }
+
+    private static List<NoRota> parseWkt(String wkt) {
+        int inicio = wkt.indexOf('(');
+        int fim = wkt.lastIndexOf(')');
+        if (inicio < 0 || fim <= inicio) {
+            return List.of();
+        }
+        String corpo = wkt.substring(inicio + 1, fim);
+        List<NoRota> pontos = new ArrayList<>();
+        for (String par : corpo.split(",")) {
+            String[] c = par.trim().split("\\s+");
+            if (c.length >= 2) {
+                pontos.add(new NoRota("", Double.parseDouble(c[0]), Double.parseDouble(c[1])));
+            }
+        }
+        return pontos;
     }
 
     public Optional<Map<String, Object>> buscar(UUID id) {

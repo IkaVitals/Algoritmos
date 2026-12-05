@@ -46,6 +46,7 @@ public final class AEstrela {
 
         Map<String, Double> gScore = new HashMap<>();
         Map<String, String> veioDe = new HashMap<>();
+        Map<String, Long> arcoDe = new HashMap<>();
         PriorityQueue<Entrada> aberto = new PriorityQueue<>(Comparator.comparingDouble(Entrada::f));
 
         double hInicial = usarHeuristica ? heuristica(grafo.no(origem), destinoNo) : 0.0;
@@ -69,6 +70,7 @@ public final class AEstrela {
                 double atualG = gScore.getOrDefault(arco.destino(), Double.POSITIVE_INFINITY);
                 if (tentativa < atualG) {
                     veioDe.put(arco.destino(), atual);
+                    arcoDe.put(arco.destino(), arco.fid());
                     gScore.put(arco.destino(), tentativa);
                     double h = usarHeuristica ? heuristica(grafo.no(arco.destino()), destinoNo) : 0.0;
                     aberto.add(new Entrada(arco.destino(), tentativa + h, serial++));
@@ -81,10 +83,25 @@ public final class AEstrela {
         }
 
         List<NoRota> caminho = reconstruirCaminho(grafo, veioDe, origem, destino);
+        List<Long> arcos = reconstruirArcos(arcoDe, veioDe, destino);
         long tempoMs = (System.nanoTime() - inicio) / 1_000_000;
         String algoritmo = usarHeuristica ? NOME_ASTAR : NOME_DIJKSTRA;
 
-        return new ResultadoRota(algoritmo, origem, destino, gScore.get(destino), nosExpandidos, tempoMs, caminho, caminho);
+        return new ResultadoRota(algoritmo, origem, destino, gScore.get(destino), nosExpandidos, tempoMs, caminho, arcos, caminho);
+    }
+
+    private static List<Long> reconstruirArcos(Map<String, Long> arcoDe, Map<String, String> veioDe, String destino) {
+        List<Long> arcos = new ArrayList<>();
+        String atual = destino;
+        while (atual != null) {
+            Long fid = arcoDe.get(atual);
+            if (fid != null) {
+                arcos.add(fid);
+            }
+            atual = veioDe.get(atual);
+        }
+        Collections.reverse(arcos);
+        return arcos;
     }
 
     private static double heuristica(No atual, No destino) {

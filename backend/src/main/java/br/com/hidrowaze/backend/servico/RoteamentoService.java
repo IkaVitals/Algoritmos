@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.nio.file.Path;
 import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -73,11 +75,12 @@ public class RoteamentoService {
         ResultadoRota resultado = "dijkstra".equalsIgnoreCase(algoritmo)
                 ? AEstrela.dijkstra(grafo, origem, destino)
                 : AEstrela.astar(grafo, origem, destino);
-        List<NoRota> simplificado = DouglasPeucker.simplificar(resultado.caminho(), toleranciaKm);
+        List<NoRota> geometria = construirGeometria(resultado.caminho(), resultado.arcos());
+        List<NoRota> simplificado = DouglasPeucker.simplificar(geometria, toleranciaKm);
         ResultadoRota finalResultado = new ResultadoRota(
                 resultado.algoritmo(), resultado.origem(), resultado.destino(),
                 resultado.distanciaKm(), resultado.nosExpandidos(), resultado.tempoMs(),
-                resultado.caminho(), simplificado);
+                resultado.caminho(), resultado.arcos(), simplificado);
         try {
             repositorio.salvar(finalResultado, toleranciaKm);
         } catch (RuntimeException e) {
@@ -94,6 +97,45 @@ public class RoteamentoService {
             }
         }
         throw new IllegalArgumentException("Cidade desconhecida: " + nome);
+    }
+
+    /**
+     * Constrói a polilinha completa da rota a partir da geometria dos trechos
+     * armazenada no PostGIS. Se a geometria não estiver disponível, usa os nós.
+     */
+    private List<NoRota> construirGeometria(List<NoRota> caminho, List<Long> arcos) {
+        if (arcos.isEmpty() || caminho.size() != arcos.size() + 1) {
+            return caminho;
+        }
+        Map<Long, List<NoRota>> geometrias = repositorio.buscarGeometria(arcos);
+        if (geometrias.isEmpty()) {
+            return caminho;
+        }
+        List<NoRota> polilinha = new ArrayList<>();
+        for (int i = 0; i < arcos.size(); i++) {
+            List<NoRota> geom = geometrias.get(arcos.get(i));
+            if (geom == null || geom.isEmpty()) {
+                continue;
+            }
+            NoRota atual = caminho.get(i);
+            List<NoRota> pontos = mesmoPonto(geom.get(0), atual) ? geom : inverter(geom);
+            int inicio = polilinha.isEmpty() ? 0 : 1;
+            for (int j = inicio; j < pontos.size(); j++) {
+                polilinha.add(pontos.get(j));
+            }
+        }
+        return polilinha.isEmpty() ? caminho : polilinha;
+    }
+
+    private static boolean mesmoPonto(NoRota a, NoRota b) {
+        return Math.abs(a.longitude() - b.longitude()) < 1e-9
+                && Math.abs(a.latitude() - b.latitude()) < 1e-9;
+    }
+
+    private static List<NoRota> inverter(List<NoRota> pontos) {
+        List<NoRota> invertido = new ArrayList<>(pontos);
+        Collections.reverse(invertido);
+        return invertido;
     }
 
     private static String normalizar(String valor) {

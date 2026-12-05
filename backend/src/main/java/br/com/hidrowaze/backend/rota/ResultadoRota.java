@@ -12,7 +12,8 @@ import java.util.List;
  * @param nosExpandidos        quantidade de nós expandidos durante a busca
  * @param tempoMs              tempo de execução em milissegundos
  * @param caminho              sequência completa de nós da origem ao destino
- * @param caminhoSimplificado  caminho após simplificação Douglas-Peucker
+ * @param arcos                fids dos trechos percorridos (na ordem do caminho)
+ * @param caminhoSimplificado  geometria simplificada (Douglas-Peucker) para o mapa
  */
 public record ResultadoRota(
         String algoritmo,
@@ -22,6 +23,7 @@ public record ResultadoRota(
         int nosExpandidos,
         long tempoMs,
         List<NoRota> caminho,
+        List<Long> arcos,
         List<NoRota> caminhoSimplificado
 ) {
 }

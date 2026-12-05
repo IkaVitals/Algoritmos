@@ -5,6 +5,7 @@ package br.com.hidrowaze.backend.grafo;
  *
  * @param destino        id do nó vizinho
  * @param comprimentoKm  comprimento da aresta em km
+ * @param fid            identificador do trecho (BHO6) para buscar a geometria
  */
-public record Arco(String destino, double comprimentoKm) {
+public record Arco(String destino, double comprimentoKm, long fid) {
 }

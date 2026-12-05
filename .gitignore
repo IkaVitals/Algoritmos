@@ -35,3 +35,6 @@ Thumbs.db
 *.shx
 *.dbf
 *.prj
+
+# Geometria dos trechos (carregada no PostGIS, nao versionada)
+data/arestas_geometria*.csv

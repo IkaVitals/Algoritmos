@@ -132,6 +132,31 @@ docker service logs -f algoritmos_backend
 
 Pronto: `https://ika.dev.br` com cadeado.
 
+### 4.6 Carregar a geometria dos rios (rota segue o rio, sem cortar terra)
+
+O backend busca a geometria de cada trecho na tabela `arestas_geometria`
+(criada pelo Flyway). Sem ela, a rota é desenhada em linha reta entre os nós.
+
+1. Gere o CSV `arestas_geometria_wkt.csv` localmente:
+   ```bash
+   python data/gerar_extrato.py --entrada <dir_batches> --saida <saida>
+   ```
+   (ou use o conversor WKT). Suba o arquivo para a VPS:
+   ```bash
+   scp arestas_geometria_wkt.csv root@IP:/opt/hidrowaze/
+   ```
+
+2. Na VPS, rode o importador:
+   ```bash
+   cd /opt/hidrowaze
+   ./importar_geometria.sh arestas_geometria_wkt.csv
+   ```
+
+3. Reinicie o backend e teste:
+   ```bash
+   docker service update --force algoritmos_backend
+   ```
+
 ---
 
 ## 5. Atualizando (após novas alterações)

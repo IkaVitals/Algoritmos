@@ -63,10 +63,11 @@ public final class CarregadorExtrato {
                 if (campos.length < 4) {
                     continue;
                 }
+                long fid = Long.parseLong(campos[0].trim());
                 String origem = campos[1].trim();
                 String destino = campos[2].trim();
                 double km = Double.parseDouble(campos[3].trim());
-                grafo.adicionarAresta(origem, destino, km);
+                grafo.adicionarAresta(origem, destino, km, fid);
             }
         } catch (IOException e) {
             throw new UncheckedIOException("Falha ao ler " + arquivo, e);

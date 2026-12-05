@@ -27,9 +27,9 @@ public class Grafo {
     /**
      * Adiciona uma aresta nos dois sentidos.
      */
-    public void adicionarAresta(String origem, String destino, double comprimentoKm) {
-        adjacencias.computeIfAbsent(origem, k -> new ArrayList<>()).add(new Arco(destino, comprimentoKm));
-        adjacencias.computeIfAbsent(destino, k -> new ArrayList<>()).add(new Arco(origem, comprimentoKm));
+    public void adicionarAresta(String origem, String destino, double comprimentoKm, long fid) {
+        adjacencias.computeIfAbsent(origem, k -> new ArrayList<>()).add(new Arco(destino, comprimentoKm, fid));
+        adjacencias.computeIfAbsent(destino, k -> new ArrayList<>()).add(new Arco(origem, comprimentoKm, fid));
     }
 
     public boolean contem(String id) {
