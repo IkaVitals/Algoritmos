@@ -70,31 +70,62 @@ sudo ufw allow 443/tcp
 
 ## 4. Subir a stack
 
-Na VPS, em uma pasta (ex.: `~/hidrowaze`), coloque o `stack.yml` deste repositório.
+O roteamento usa o **file provider** do Traefik (`traefik-dynamic.yml`), que fica
+em `/opt/hidrowaze/deploy/swarm/traefik-dynamic.yml` na VPS (mesmo local já usado
+pelo Traefik). Há uma cópia de referência em `deploy/traefik-dynamic.yml` neste repo.
 
-### 4.1 Criar o Docker secret da senha do banco
+> Importante: esse arquivo estava **ausente** na VPS. Sem ele, se o Traefik
+> reiniciar, os sites existentes (ex.: formatabnt.com.br) caem. Recrie-o primeiro.
+
+### 4.1 Recriar o `traefik-dynamic.yml` (roteamento existente + hidrowaze)
+
+```bash
+mkdir -p /opt/hidrowaze/deploy/swarm
+cat > /opt/hidrowaze/deploy/swarm/traefik-dynamic.yml <<'EOF'
+http:
+  routers:
+    formatabnt:
+      rule: "Host(`formatabnt.com.br`) || Host(`www.formatabnt.com.br`)"
+      entryPoints:
+        - websecure
+      service: formatabnt
+      tls:
+        certResolver: le
+    hidrowaze:
+      rule: "Host(`hidrowaze.SEUDOMINIO.com.br`)"
+      entryPoints:
+        - websecure
+      service: hidrowaze
+      tls:
+        certResolver: le
+  services:
+    formatabnt:
+      loadBalancer:
+        servers:
+          - url: "http://formatador_web:80"
+    hidrowaze:
+      loadBalancer:
+        servers:
+          - url: "http://hidrowaze_frontend:80"
+EOF
+```
+
+> Troque `hidrowaze.SEUDOMINIO.com.br` pelo seu domínio real.
+
+### 4.2 Criar a rede overlay + anexar o Traefik
+
+```bash
+docker network create -d overlay hidrowaze_net
+docker service update --network-add hidrowaze_net traefik_traefik
+```
+
+> O `--network-add` recria o container do Traefik (breve reinício) e relê o
+> `traefik-dynamic.yml` recriado no passo anterior.
+
+### 4.3 Criar o Docker secret da senha do banco
 
 ```bash
 printf 'SUA_SENHA_FORTE' | docker secret create hidrowaze_db_password -
-```
-
-### 4.2 Criar a rede overlay do Traefik (se não existir)
-
-```bash
-docker network ls | grep traefik
-# se não houver, crie:
-docker network create -d overlay traefik-public
-```
-
-> Ajuste o nome `traefik-public` no `stack.yml` para a rede overlay onde o seu
-> Traefik escuta (descubra com `docker service inspect traefik_traefik`).
-
-### 4.3 Ajustar o domínio no `stack.yml`
-
-Edite a label:
-
-```yaml
-- "traefik.http.routers.hidrowaze.rule=Host(`hidrowaze.seudominio.com.br`)"
 ```
 
 ### 4.4 Fazer o deploy
@@ -110,7 +141,7 @@ docker service ls | grep hidrowaze
 docker service logs -f hidrowaze_backend
 ```
 
-Pronto: `https://hidrowaze.seudominio.com.br` com cadeado.
+Pronto: `https://hidrowaze.SEUDOMINIO.com.br` com cadeado.
 
 ---
 

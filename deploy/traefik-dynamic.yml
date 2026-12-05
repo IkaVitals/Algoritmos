@@ -1,0 +1,34 @@
+# Configuração dinâmica do Traefik (file provider).
+#
+# Este arquivo deve ficar em /opt/hidrowaze/deploy/swarm/traefik-dynamic.yml
+# na VPS (montado no Traefik em /etc/traefik/dynamic.yml).
+#
+# O router "formatabnt" já existia; o "hidrowaze" é o novo. Troque o domínio
+# de exemplo pelo seu domínio real antes de aplicar.
+
+http:
+  routers:
+    formatabnt:
+      rule: "Host(`formatabnt.com.br`) || Host(`www.formatabnt.com.br`)"
+      entryPoints:
+        - websecure
+      service: formatabnt
+      tls:
+        certResolver: le
+    hidrowaze:
+      rule: "Host(`hidrowaze.SEUDOMINIO.com.br`)"
+      entryPoints:
+        - websecure
+      service: hidrowaze
+      tls:
+        certResolver: le
+
+  services:
+    formatabnt:
+      loadBalancer:
+        servers:
+          - url: "http://formatador_web:80"
+    hidrowaze:
+      loadBalancer:
+        servers:
+          - url: "http://hidrowaze_frontend:80"
