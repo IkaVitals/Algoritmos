@@ -52,7 +52,7 @@ services:
       replicas: 1
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.hidrowaze.rule=Host(`hidrowaze.SEUDOMINIO.com.br`)"
+        - "traefik.http.routers.hidrowaze.rule=Host(`ika.dev.br`)"
         - "traefik.http.routers.hidrowaze.entrypoints=websecure"
         - "traefik.http.routers.hidrowaze.tls.certresolver=le"
         - "traefik.http.services.hidrowaze.loadbalancer.server.port=80"
