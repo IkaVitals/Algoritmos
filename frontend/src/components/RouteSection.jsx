@@ -9,7 +9,7 @@ export default function RouteSection() {
   const [origem, setOrigem] = useState('Lábrea')
   const [destino, setDestino] = useState('Manaus')
   const [algoritmo, setAlgoritmo] = useState('astar')
-  const [tolerancia, setTolerancia] = useState('1.0')
+  const [tolerancia, setTolerancia] = useState('0.1')
   const [route, setRoute] = useState(null)
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState('')

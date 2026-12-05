@@ -19,7 +19,7 @@ export default function Header() {
             <Anchor className="h-5 w-5 text-crimson" strokeWidth={2.5} />
           </span>
           <span className="glitch font-display text-2xl tracking-wider text-offwhite md:text-3xl">
-            HIDRO<span className="text-crimson">WAZE</span>
+            ROTA<span className="text-crimson">FLUVIAL</span>
           </span>
         </a>
 

@@ -9,7 +9,7 @@ export default function Hero() {
             // Roteamento fluvial · Amazonas · Java 21
           </p>
           <h1 className="font-display text-5xl leading-[0.9] text-offwhite sm:text-6xl md:text-8xl lg:text-9xl">
-            HIDRO<span className="text-crimson">WAZE</span>
+            ROTA<span className="text-crimson">FLUVIAL</span>
           </h1>
           <p className="mt-4 max-w-2xl font-heading text-xl text-chrome md:text-2xl">
             Estruturas de dados construídas do zero + algoritmo{' '}

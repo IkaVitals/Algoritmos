@@ -7,11 +7,11 @@ export default function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 py-10 md:flex-row md:px-8">
         <div className="text-center md:text-left">
           <p className="font-display text-2xl tracking-wider text-offwhite">
-            HIDRO<span className="text-crimson">WAZE</span>
+            ROTA<span className="text-crimson">FLUVIAL</span>
           </p>
           <p className="mt-2 max-w-md font-mono text-xs leading-relaxed text-chrome">
             Framework de estruturas de dados + A* com Haversine sobre a rede
-            hidrográfica BHO6 (ANA/SNIRH). Projeto de estudo — TCC-HidroWaze.
+            hidrográfica BHO6 (ANA/SNIRH). Projeto de estudo.
           </p>
         </div>
 
@@ -24,7 +24,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t-2 border-offwhite/10 py-3 text-center font-mono text-[10px] uppercase tracking-widest text-chrome">
-        © 2026 HidroWaze — Amazonas, Brasil
+        © 2026 Rota Fluvial — Amazonas, Brasil
       </div>
     </footer>
   )
