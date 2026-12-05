@@ -12,10 +12,10 @@ export default function Hero() {
             ROTA<span className="text-crimson">FLUVIAL</span>
           </h1>
           <p className="mt-4 max-w-2xl font-heading text-xl text-chrome md:text-2xl">
-            Estruturas de dados construídas do zero + algoritmo{' '}
+            Roteamento fluvial com implementação própria de algoritmos: framework
+            de estruturas de dados construído do zero +{' '}
             <span className="text-gold">A*</span> com heurística de{' '}
-            <span className="text-gold">Haversine</span> sobre a rede hidrográfica
-            BHO6. Da Lábrea a Manaus, cortando o Purus e o Amazonas.
+            <span className="text-gold">Haversine</span>, sobre a rede hidrográfica BHO6.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
