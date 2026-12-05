@@ -100,8 +100,8 @@ EOF
 ### 4.2 Criar a rede overlay + anexar o Traefik
 
 ```bash
-docker network create -d overlay hidrowaze_net
-docker service update --network-add hidrowaze_net traefik_traefik
+docker network create -d overlay algoritmos_net
+docker service update --network-add algoritmos_net traefik_traefik
 ```
 
 > O `--network-add` recria o container do Traefik (breve reinício) e relê o
@@ -110,27 +110,27 @@ docker service update --network-add hidrowaze_net traefik_traefik
 ### 4.3 Criar o Docker secret da senha do banco
 
 ```bash
-printf 'SUA_SENHA_FORTE' | docker secret create hidrowaze_db_password -
+printf 'SUA_SENHA_FORTE' | docker secret create algoritmos_db_password -
 ```
 
 ### 4.4 Ajustar o domínio na label do `stack.yml`
 
-No `stack.yml`, troque `hidrowaze.SEUDOMINIO.com.br` pelo seu domínio real.
+No `stack.yml`, troque `ika.dev.br` pelo seu domínio real.
 
 ### 4.5 Fazer o deploy
 
 ```bash
-docker stack deploy -c stack.yml hidrowaze
+docker stack deploy -c stack.yml algoritmos
 ```
 
 Acompanhe:
 
 ```bash
-docker service ls | grep hidrowaze
-docker service logs -f hidrowaze_backend
+docker service ls | grep algoritmos
+docker service logs -f algoritmos_backend
 ```
 
-Pronto: `https://hidrowaze.SEUDOMINIO.com.br` com cadeado.
+Pronto: `https://ika.dev.br` com cadeado.
 
 ---
 
@@ -140,14 +140,14 @@ O CI/CD publica as imagens `backend` e `frontend` no GHCR a cada push na `main`.
 Para aplicar na VPS:
 
 ```bash
-docker service update --image ghcr.io/ikavitals/algoritmos/backend:latest hidrowaze_backend
-docker service update --image ghcr.io/ikavitals/algoritmos/frontend:latest hidrowaze_frontend
+docker service update --image ghcr.io/ikavitals/algoritmos/backend:latest algoritmos_backend
+docker service update --image ghcr.io/ikavitals/algoritmos/frontend:latest algoritmos_frontend
 ```
 
 Ou, se quiser puxar a tag nova manualmente em cada nó:
 
 ```bash
-docker stack deploy -c stack.yml hidrowaze
+docker stack deploy -c stack.yml algoritmos
 ```
 
 ---
@@ -156,13 +156,13 @@ docker stack deploy -c stack.yml hidrowaze
 
 - Engine: **PostgreSQL 16 + PostGIS** (imagem `postgis/postgis:16-3.4`).
 - O schema é versionado por **Flyway** (`backend/src/main/resources/db/migration`).
-- Credenciais: em produção use o **Docker secret** (`hidrowaze_db_password`);
+- Credenciais: em produção use o **Docker secret** (`algoritmos_db_password`);
   em desenvolvimento local, use o `.env` (`POSTGRES_PASSWORD`).
 - Backup rápido:
 
 ```bash
-docker service ps hidrowaze_db --no-trunc   # acha o nó/container
-docker exec $(docker ps -q -f name=hidrowaze_db) pg_dump -U hidrowaze hidrowaze > backup.sql
+docker service ps algoritmos_db --no-trunc   # acha o nó/container
+docker exec $(docker ps -q -f name=algoritmos_db) pg_dump -U hidrowaze hidrowaze > backup.sql
 ```
 
 ---

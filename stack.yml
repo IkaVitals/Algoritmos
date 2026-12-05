@@ -2,15 +2,14 @@
 #
 # Roteamento via LABELS (provider Swarm do Traefik) — não usa o arquivo
 # traefik-dynamic.yml. O serviço "frontend" carrega as labels traefik.*.
-# A rede overlay "hidrowaze_net" é compartilhada com o Traefik.
+# A rede overlay "algoritmos_net" é compartilhada com o Traefik.
 #
 # Antes do deploy:
-#   1. crie o secret:      printf 'SUA_SENHA' | docker secret create hidrowaze_db_password -
-#   2. crie a rede:        docker network create -d overlay hidrowaze_net
-#   3. anexe o Traefik:    docker service update --network-add hidrowaze_net traefik_traefik
+#   1. crie o secret:      printf 'SUA_SENHA' | docker secret create algoritmos_db_password -
+#   2. crie a rede:        docker network create -d overlay algoritmos_net
+#   3. anexe o Traefik:    docker service update --network-add algoritmos_net traefik_traefik
 #   4. (segurança) restaure /opt/hidrowaze/deploy/swarm/traefik-dynamic.yml com o
 #      conteúdo atual do formatabnt — ver deploy/traefik-dynamic.yml e DEPLOY.md.
-#   5. ajuste o domínio na label do "frontend".
 
 services:
   db:
@@ -18,13 +17,13 @@ services:
     environment:
       POSTGRES_USER: hidrowaze
       POSTGRES_DB: hidrowaze
-      POSTGRES_PASSWORD_FILE: /run/secrets/hidrowaze_db_password
+      POSTGRES_PASSWORD_FILE: /run/secrets/algoritmos_db_password
     secrets:
-      - hidrowaze_db_password
+      - algoritmos_db_password
     volumes:
       - db-data:/var/lib/postgresql/data
     networks:
-      - hidrowaze_net
+      - algoritmos_net
     deploy:
       replicas: 1
       placement:
@@ -36,34 +35,34 @@ services:
       HIDROWAZE_DATA_DIR: /data
       HIDROWAZE_DB_URL: jdbc:postgresql://db:5432/hidrowaze
       HIDROWAZE_DB_USER: hidrowaze
-      HIDROWAZE_DB_PASSWORD_FILE: /run/secrets/hidrowaze_db_password
+      HIDROWAZE_DB_PASSWORD_FILE: /run/secrets/algoritmos_db_password
     secrets:
-      - hidrowaze_db_password
+      - algoritmos_db_password
     networks:
-      - hidrowaze_net
+      - algoritmos_net
     deploy:
       replicas: 1
 
   frontend:
     image: ghcr.io/ikavitals/algoritmos/frontend:latest
     networks:
-      - hidrowaze_net
+      - algoritmos_net
     deploy:
       replicas: 1
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.hidrowaze.rule=Host(`ika.dev.br`)"
-        - "traefik.http.routers.hidrowaze.entrypoints=websecure"
-        - "traefik.http.routers.hidrowaze.tls.certresolver=le"
-        - "traefik.http.services.hidrowaze.loadbalancer.server.port=80"
+        - "traefik.http.routers.algoritmos.rule=Host(`ika.dev.br`)"
+        - "traefik.http.routers.algoritmos.entrypoints=websecure"
+        - "traefik.http.routers.algoritmos.tls.certresolver=le"
+        - "traefik.http.services.algoritmos.loadbalancer.server.port=80"
 
 networks:
-  hidrowaze_net:
+  algoritmos_net:
     external: true
 
 volumes:
   db-data:
 
 secrets:
-  hidrowaze_db_password:
+  algoritmos_db_password:
     external: true

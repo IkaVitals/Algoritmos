@@ -18,7 +18,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    image: ${REGISTRY:-ghcr.io}/${GH_OWNER:-hidrowaze}/${GH_REPO:-hidrowaze-java}/backend:latest
+    image: ${REGISTRY:-ghcr.io}/${GH_OWNER:-ikavitals}/${GH_REPO:-algoritmos}/backend:latest
     restart: unless-stopped
     environment:
       HIDROWAZE_DATA_DIR: /data
@@ -33,7 +33,7 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-    image: ${REGISTRY:-ghcr.io}/${GH_OWNER:-hidrowaze}/${GH_REPO:-hidrowaze-java}/frontend:latest
+    image: ${REGISTRY:-ghcr.io}/${GH_OWNER:-ikavitals}/${GH_REPO:-algoritmos}/frontend:latest
     restart: unless-stopped
     depends_on:
       - backend
